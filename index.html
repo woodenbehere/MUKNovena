@@ -256,6 +256,12 @@ textarea.notepad{min-height:224px;line-height:32px;padding:4px 12px;margin-top:6
 #prayBody > details.sec-done > summary .n{background:var(--gold);box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--gold)}
 li.dec-done::marker{color:var(--gold-text);font-weight:600}
 li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{color:var(--gold-text)!important;transition:color .4s}
+/* next prayer under the decade you're on; swipe it to move a bead */
+.next-prayer{touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--marian-soft);border-radius:12px;padding:10px 14px;margin:-2px 0 14px;max-width:600px}
+#prayBody .prayer .next-prayer.next-prayer .np-label{display:block;font-family:var(--f-ui);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--marian)!important;font-weight:600}
+#prayBody .prayer .next-prayer.next-prayer .np-of{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)!important}
+#prayBody .prayer .next-prayer.next-prayer .np-hint{float:right;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--muted)!important}
+#prayBody .prayer .next-prayer.next-prayer p{margin:4px 0 0;font-size:calc(17.5px*var(--ps,1));line-height:1.6;color:var(--ink)!important}
 .site-foot a{color:var(--marian);text-decoration:none;font-weight:500}
 .site-foot a:hover{text-decoration:underline}
 .site-foot .mail-link{display:inline-grid;place-items:center;min-width:24px;min-height:32px}
@@ -310,7 +316,7 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
     <ul class="hist-list" id="hist"></ul>
   </section>
   <footer class="site-foot">
-    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v29</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
+    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v30</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
   </footer>
 </div>
 
@@ -900,7 +906,7 @@ function decades(from,to,ms){
   h+=`<ol start="${from}">`;
   for(let k=from;k<=to;k++){
     const vs=MYSTERY_VERSES[set][k-1].map(([r,t],i)=>lang==="la"?[refLa(r),MYSTERY_VERSES_LA[set][k-1][i]]:[r,t]);
-    h+=`<li style="margin-bottom:6px"${(hmCounts()[set+k]||0)===DEC_N?' class="dec-done"':""}><details class="myst"><summary aria-label="${esc(names[k-1][0])}: ${T("show Scripture verses","versus Scripturae")}"><span><strong style="font-weight:600">${esc(names[k-1][0])}</strong><br><em style="color:var(--muted)">(${esc(names[k-1][1])})</em></span></summary><ol class="verses">${vs.map(([r,t])=>`<li>${esc(t)} <span class="ref">${esc(r)}</span></li>`).join("")}</ol></details>${hmRow(set,k)}</li>`;}
+    h+=`<li style="margin-bottom:6px"${(hmCounts()[set+k]||0)===DEC_N?' class="dec-done"':""}><details class="myst"><summary aria-label="${esc(names[k-1][0])}: ${T("show Scripture verses","versus Scripturae")}"><span><strong style="font-weight:600">${esc(names[k-1][0])}</strong><br><em style="color:var(--muted)">(${esc(names[k-1][1])})</em></span></summary><ol class="verses">${vs.map(([r,t])=>`<li>${esc(t)} <span class="ref">${esc(r)}</span></li>`).join("")}</ol></details>${hmRow(set,k)}<div class="next-slot" data-key="${set+k}"></div></li>`;}
   h+=`</ol><details style="border:none"><summary style="font-size:15px;min-height:44px;font-family:var(--f-ui);font-weight:500;color:var(--marian)">${T("Show the decade prayers","Orationes decadis")}</summary>
     <h4>${T("Our Father","Pater Noster")}</h4><p>${esc(P.ourFather)}</p><h4>${T("Hail Mary ×10","Ave Maria ×10")}</h4><p>${esc(P.hailMary)}</p><h4>${T("Glory Be","Gloria Patri")}</h4><p>${esc(P.gloryBe)}</p><h4>${T("Fatima Prayer","Oratio Fatimae")}</h4><p>${esc(P.fatima)}</p><h4>${T("Pardon Prayer","Oratio veniae")}</h4><p>${esc(P.pardonPrayer)}</p></details>`;
   return h;
@@ -945,7 +951,7 @@ function drawPrayers(){
     sec(9,T("Prayer after the Rosary","Oratio post Rosarium"),para(P.prayerAfterRosary))+
     sec(10,T("Prayer to Saint Joseph","Oratio ad Sanctum Ioseph"),P.stJoseph.map(t=>`<p class="lines">${esc(t).split("\n").map(l=>`<span>${l}</span>`).join("")}</p>`).join(""))+
     sec(11,T("Prayer to Mary, Undoer of Knots","Oratio ad Mariam, Nodorum Solutricem"),para(P.undoerOfKnots)+srcLink(T("Closing prayer on Ascension Press","Oratio conclusiva apud Ascension Press")));
-  applySecDone();
+  applySecDone();updateNext();
 }
 function redrawKeepingPlace(){
   const sh=$("prayOverlay").querySelector(".sheet"),y=sh.scrollTop,open=[...$("prayBody").querySelectorAll("details")].map(d=>d.open);
@@ -956,12 +962,49 @@ $("prayBtn").onclick=()=>openPrayers();
 $("prayClose").onclick=()=>hide("prayOverlay");
 $("prayBody").addEventListener("click",e=>{
   const b=e.target.closest(".hm-rose");if(!b)return;e.preventDefault();
-  const row=b.closest(".hm-row"),key=row.dataset.key,counts=hmCounts(),c=counts[key]||0,i=+b.dataset.i;
-  const nc=(i===c-1)?c-1:Math.min(DEC_N,c+1);   // tap the newest icon to take it back; any other icon adds the next one
-  counts[key]=nc;hmSave();row.innerHTML=hmRowInner(key);row.closest("li").classList.toggle("dec-done",nc===DEC_N);applySecDone();row.setAttribute("aria-label",`${T("Prayers said","Orationes dictae")}: ${nc} / ${DEC_N}`);
+  const row=b.closest(".hm-row"),c=hmCounts()[row.dataset.key]||0,i=+b.dataset.i;
+  setBeads(row,(i===c-1)?c-1:Math.min(DEC_N,c+1));   // tap the newest icon to take it back; any other icon adds the next one
+});
+function setBeads(row,nc){
+  const key=row.dataset.key,counts=hmCounts(),c=counts[key]||0;
+  counts[key]=nc;hmSave();row.innerHTML=hmRowInner(key);row.closest("li").classList.toggle("dec-done",nc===DEC_N);applySecDone();updateNext();row.setAttribute("aria-label",`${T("Prayers said","Orationes dictae")}: ${nc} / ${DEC_N}`);
   if(nc===DEC_N){[...row.children].forEach((r,j)=>{r.style.animationDelay="";r.classList.add("pop");r.querySelector("svg").style.animationDelay=(j*40)+"ms"});toast(T("Decade complete","Decas completa"))}
   else if(nc>c){row.children[nc-1].classList.add("pop")}
-});
+}
+/* The next prayer to say, shown under the decade you're on (the first decade not yet finished, across both decade sections).
+   It follows your taps and swipes: Our Father, Hail Mary 1–10, Glory Be, Fatima Prayer, Pardon Prayer. */
+function updateNext(){
+  const P=lang==="la"?PRAYERS_LA:PRAYERS,c=hmCounts(),slots=[...$("prayBody").querySelectorAll(".next-slot")];
+  const cur=slots.find(sl=>(c[sl.dataset.key]||0)<DEC_N);
+  slots.forEach(sl=>{
+    if(sl!==cur){sl.innerHTML="";return}
+    const i=c[sl.dataset.key]||0,kind=DEC_SEQ[i];
+    const title=kind==="hm"?`${T("Hail Mary","Ave Maria")} <span class="np-of">${i} ${T("of","ex")} 10</span>`:decLabel(i);
+    const text=kind==="of"?P.ourFather:kind==="hm"?P.hailMary:kind==="gb"?P.gloryBe:kind==="fp"?P.fatima:P.pardonPrayer;
+    sl.innerHTML=`<div class="next-prayer" aria-live="polite"><span class="np-label">${T("Next","Proxime")} · ${title}<span class="np-hint" aria-hidden="true">‹ ${T("swipe","trahe")} ›</span></span><p>${esc(text)}</p></div>`;
+  });
+}
+/* Swipe the next-prayer box: left = forward one bead, right = back one bead.
+   Back at the start of a decade steps into the decade before, even across the two decade sections. */
+let swipe=null;
+$("prayBody").addEventListener("touchstart",e=>{const box=e.target.closest(".next-prayer");if(!box||e.touches.length!==1)return;
+  swipe={box,x:e.touches[0].clientX,y:e.touches[0].clientY,dx:0,horiz:null}},{passive:true});
+$("prayBody").addEventListener("touchmove",e=>{if(!swipe)return;const t=e.touches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;
+  if(swipe.horiz===null&&(Math.abs(dx)>8||Math.abs(dy)>8))swipe.horiz=Math.abs(dx)>Math.abs(dy);
+  if(swipe.horiz){swipe.dx=dx;swipe.box.style.transition="none";swipe.box.style.transform=`translateX(${dx*.5}px)`;swipe.box.style.opacity=String(1-Math.min(.5,Math.abs(dx)/400))}},{passive:true});
+function endSwipe(){if(!swipe)return;const {box,dx,horiz}=swipe;swipe=null;
+  box.style.transition="transform .2s,opacity .2s";box.style.transform="";box.style.opacity="";
+  if(horiz&&Math.abs(dx)>=50)stepBead(dx<0?1:-1)}
+$("prayBody").addEventListener("touchend",endSwipe);
+$("prayBody").addEventListener("touchcancel",()=>{if(swipe){swipe.box.style.transform="";swipe.box.style.opacity="";swipe=null}});
+function stepBead(dir){
+  const c=hmCounts(),slots=[...$("prayBody").querySelectorAll(".next-slot")],idx=slots.findIndex(sl=>sl.innerHTML);if(idx<0)return;
+  let slot=slots[idx],n=c[slot.dataset.key]||0;
+  if(dir<0&&n===0){if(idx===0)return;slot=slots[idx-1];n=c[slot.dataset.key]||0}
+  const row=slot.closest("li").querySelector(".hm-row");
+  try{navigator.vibrate&&navigator.vibrate(8)}catch(err){}
+  setBeads(row,Math.max(0,Math.min(DEC_N,n+dir)));
+}
 $("prayBody").addEventListener("click",e=>{
   const sm=e.target.closest("summary");if(!sm)return;const d=sm.parentElement;
   if(d.parentElement!==$("prayBody")||d.open)return;   // only when you open a section yourself
