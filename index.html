@@ -347,7 +347,7 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
     <ul class="hist-list" id="hist"></ul>
   </section>
   <footer class="site-foot">
-    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v33</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
+    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v34</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
   </footer>
 </div>
 
@@ -908,7 +908,7 @@ const DEC_SEQ=["of","hm","hm","hm","hm","hm","hm","hm","hm","hm","hm","gb","fp",
 /* Introductory prayers row (key "intro"): Sign of the Cross, Act of Contrition, Prayer Before the Rosary, Creed,
    Our Father, three Hail Marys (faith, hope, charity), Glory Be, Fatima Prayer, Pardon Prayer */
 const INTRO_SEQ=["sc","ac","pb","ap","of","hm","hm","hm","gb","fp","pp"];
-/* Meditation row (key "med"): the day's meditation. Prayers after the Decades (key "after"): Hail, Holy Queen,
+/* Meditation row (key "med"): the day's meditation. Closing Prayers (key "after"): Hail, Holy Queen,
    Prayer after the Rosary, Prayer to Saint Joseph, Jesus, Mary, and Joseph, Prayer to Mary, Undoer of Knots */
 const MED_SEQ=["md"],AFTER_SEQ=["hq","pa","sj","jm","mk"];
 function seqFor(key){return key==="intro"?INTRO_SEQ:key==="med"?MED_SEQ:key==="after"?AFTER_SEQ:DEC_SEQ}
@@ -1036,7 +1036,7 @@ function drawPrayers(){
     sec(2,T("First three decades","Tres priores decades"),decades(1,3,ms))+
     sec(3,T(`Meditation for Day ${prayDay}`,`Meditatio pro die ${prayDay}`),`${hmRow("med")}<div class="next-slot" data-key="med"></div>`+srcLink(T(`Day ${prayDay} on Ascension Press`,`Dies ${prayDay} apud Ascension Press`)))+
     sec(4,T("Last two decades","Duae ultimae decades"),decades(4,5,ms))+
-    sec(5,T("Prayers after the Decades","Orationes post decades"),`${hmRow("after")}<div class="next-slot" data-key="after"></div>`+srcLink(T("Closing prayer on Ascension Press","Oratio conclusiva apud Ascension Press")))+
+    sec(5,T("Closing Prayers","Orationes conclusivae"),`${hmRow("after")}<div class="next-slot" data-key="after"></div>`+srcLink(T("Closing prayer on Ascension Press","Oratio conclusiva apud Ascension Press")))+
     `<div id="praySpacer" aria-hidden="true"></div>`;
   applySecDone();updateNext();applyRole();
 }
