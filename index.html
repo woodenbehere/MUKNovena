@@ -147,7 +147,7 @@ summary::-webkit-details-marker{display:none}
 summary .n{flex:none;width:28px;height:28px;border-radius:14px;border:1px solid var(--gold);color:var(--gold-ink);background:var(--gold);font-family:var(--f-ui);font-size:13px;display:grid;place-items:center}
 summary::after{content:"+";margin-left:auto;font-family:var(--f-ui);font-size:22px;color:var(--muted)}
 details[open] > summary::after{content:"–"}
-.prayer{font-size:17.5px;line-height:1.7;max-width:62ch;padding:0 2px 18px}
+.prayer{font-size:17.5px;line-height:1.7;padding:0 2px 18px}
 .prayer p{margin:0 0 .8em}
 .prayer .rub{font-family:var(--f-ui);font-size:13px;color:var(--muted);letter-spacing:.02em}
 .prayer ol{padding-left:22px;margin:0 0 .8em}
@@ -174,7 +174,7 @@ details[open] > summary::after{content:"–"}
 #prayBody.role-leader .al,#prayBody.role-all .ld{opacity:.72}
 /* prayer sheet header on one line: title, the rosary (fills the line), settings gear, close */
 .pray-head{flex-wrap:nowrap;gap:8px}
-.pray-head h3{flex:0 1 auto;min-width:0;font-size:clamp(19px,5.6vw,26px);line-height:1.1}
+.pray-head h3{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pray-head .close{flex:none}
 .gear-btn{flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--marian);display:grid;place-items:center;padding:0;transition:transform .3s}
 .gear-btn[aria-expanded="true"]{background:var(--marian);color:var(--paper);border-color:var(--marian);transform:rotate(60deg)}
@@ -288,7 +288,10 @@ textarea.notepad{min-height:224px;line-height:32px;padding:4px 12px;margin-top:6
 li.dec-done::marker{color:var(--gold-text);font-weight:600}
 li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{color:var(--gold-text)!important;transition:color .4s}
 /* next prayer under the decade you're on; swipe it to move a bead */
-.next-prayer{touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--marian-soft);border-radius:12px;padding:10px 14px;margin:-2px 0 14px;max-width:600px}
+#prayOverlay .sheet{height:92%}   /* steady height, so the page doesn't resize as sections open and close */
+.bead-slider{width:150px;max-width:45vw;height:32px;accent-color:var(--rose);cursor:pointer}
+.next-prayer{touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--marian-soft);border-radius:12px;padding:10px 14px;margin:-2px 0 14px;max-width:none}
+.prayer ol > li > .next-slot{margin-left:-22px}   /* span the full width, centred, not just the list's indent */
 #prayBody .prayer .next-prayer.next-prayer .np-label{display:block;font-family:var(--f-ui);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--marian)!important;font-weight:600}
 #prayBody .prayer .next-prayer.next-prayer .np-of{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)!important}
 #prayBody .prayer .next-prayer.next-prayer .np-hint{float:right;font-weight:500;letter-spacing:.04em;text-transform:none;color:var(--muted)!important}
@@ -347,7 +350,7 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
     <ul class="hist-list" id="hist"></ul>
   </section>
   <footer class="site-foot">
-    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v35</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
+    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v36</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
   </footer>
 </div>
 
@@ -375,6 +378,7 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
         <div class="set-row"><span class="set-label">Language<small>Prayers in English or Latin</small></span><button class="lang-btn" id="langBtn" data-lang="en" aria-label="Show prayers in Latin"><span data-l="en">English</span><span data-l="la">Latin</span></button></div>
         <div class="set-row"><span class="set-label">Scripture verses<small id="bibleNote">Douay-Rheims or World English Bible</small></span><div class="bible-btn" id="bibleBtn" role="group" aria-label="Bible for the Scripture verses"><button data-b="dr" aria-pressed="true" aria-label="Douay-Rheims">DR</button><button data-b="web" aria-pressed="false" aria-label="World English Bible">WEB</button></div></div>
         <div class="set-row"><span class="set-label">Bold text<small>V. the leader’s parts, R. everyone’s</small></span><div class="role-btn" id="roleBtn" role="group" aria-label="Show in bold the versicles (V., the leader) or the responses (R., everyone)"><button data-r="leader" aria-pressed="false" aria-label="V., the leader’s parts">V.</button><button data-r="all" aria-pressed="false" aria-label="R., everyone’s parts">R.</button></div></div>
+        <div class="set-row"><span class="set-label">Bead size<small>The rosary at the top</small></span><input type="range" id="beadSize" class="bead-slider" min="1" max="2.5" step="0.1" value="1" aria-label="Bead size"></div>
         <div class="set-row"><span class="set-label">Text size<small>Prayer text</small></span><div class="fs-ctl" role="group" aria-label="Text size"><button id="fsDown" aria-label="Smaller prayer text"><span class="fs-a">a</span></button><button id="fsUp" aria-label="Larger prayer text"><span class="fs-A">A</span></button></div></div>
       </div>
     </div>
@@ -1032,7 +1036,7 @@ function drawPrayers(){
   const intent=n&&n.intention?`<div class="pray-intent"><span class="label">${T("Praying for","Pro intentione")}</span><p>${esc(n.intention)}</p></div>`:"";
   const sec=(num,title,body,open)=>`<details${open?" open":""}><summary><span class="n">${num}</span>${title}</summary><div class="prayer">${body}</div></details>`;
   $("prayBody").innerHTML=intent+picker+
-    sec(1,T("Introductory Prayers","Orationes introductoriae"),`<p class="rub">${T("Tap each icon as you pray, or swipe the box below the icons: left for the next prayer, right to go back.","Singula signa tange dum oras, vel arcam sub signis trahe: sinistrorsum ad proximam orationem, dextrorsum retro.")}</p>${hmRow("intro")}<div class="next-slot" data-key="intro"></div>`,true)+
+    sec(1,T("Introductory Prayers","Orationes introductoriae"),`${hmRow("intro")}<div class="next-slot" data-key="intro"></div>`,true)+
     sec(2,T("First three decades","Tres priores decades"),decades(1,3,ms))+
     sec(3,T(`Meditation for Day ${prayDay}`,`Meditatio pro die ${prayDay}`),`${hmRow("med")}<div class="next-slot" data-key="med"></div>`+srcLink(T(`Day ${prayDay} on Ascension Press`,`Dies ${prayDay} apud Ascension Press`)))+
     sec(4,T("Last two decades","Duae ultimae decades"),decades(4,5,ms))+
@@ -1074,7 +1078,7 @@ function alignNext(fromKey,finished,wasSec){
   const secOf=el=>el&&el.closest("#prayBody > details"),from=body.querySelector(`.hm-row[data-key="${fromKey}"]`),fromSec=wasSec||secOf(from),toSec=secOf(slot);
   const target=()=>slot.closest("li")||toSec,moved=slot.dataset.key!==fromKey;
   const go=()=>{const t=target();if(!t)return;const top=Math.max(0,sh.scrollTop+t.getBoundingClientRect().top-sh.getBoundingClientRect().top-sh.querySelector(".sheet-head").offsetHeight-4);
-    const sp=$("praySpacer"),spH=sp.offsetHeight,room=sh.scrollHeight-spH-sh.clientHeight;sp.style.height=Math.max(0,top-room)+"px";   // room at the end so the last prayers can reach the top too
+    const sp=$("praySpacer");for(let k=0;k<3;k++){const room=sh.scrollHeight-sp.offsetHeight-sh.clientHeight;sp.style.height=Math.max(0,top-room)+"px"}   // room at the end so the last prayers can reach the top too
     sh.scrollTo({top,behavior:"smooth"})};
   if(toSec&&(toSec!==fromSec||!toSec.open)){setTimeout(()=>{if(fromSec&&fromSec!==toSec)fromSec.open=false;toSec.open=true;go()},finished?450:0);return}
   if(moved){setTimeout(go,finished?450:0);return}
@@ -1110,8 +1114,14 @@ function updateNext(){
    then the loop: ten Hail Mary beads for each decade, with the Our Father bead before decades 2–5.
    W = drawing width (height 40): the loop stretches sideways so the rosary fills the space on its line. */
 let METER=makeMeter(78);
-function makeMeter(W){
-  const a=(W-41)/2,bb=18,cx=2+a,cy=20,n=4.2,N=720,pts=[],sg=v=>Math.sign(v)*Math.pow(Math.abs(v),2/n);
+/* Bead size for the header rosary (1 = normal), set with the slider in the gear menu */
+let beadSize=1;try{const v=parseFloat(localStorage.getItem(LS_KEY+"-beads"));if(v>=1&&v<=2.5)beadSize=v}catch(e){}
+$("beadSize").value=beadSize;
+$("beadSize").addEventListener("input",e=>{beadSize=+e.target.value;try{localStorage.setItem(LS_KEY+"-beads",beadSize)}catch(err){}delete $("rosaryMeter").dataset.built;drawMeter()});
+function makeMeter(W,k=1){
+  // the pendant (introductory prayers) gets an extra 10% of the width, its beads spread out to fill it;
+  // k = bead size: a bigger crucifix gets its room from the loop, so it never runs under the gear
+  const E=0.10*W,f=1+E/22,a=(W-41-E-13.4*(k-1)-1.6*(k-1))/2,bb=18,cx=2+a,cy=20,n=4.2,N=720,pts=[],sg=v=>Math.sign(v)*Math.pow(Math.abs(v),2/n);
   for(let k=0;k<=N;k++){const t=k/N*2*Math.PI;pts.push([cx+a*sg(Math.cos(t)),cy-bb*sg(Math.sin(t))])}
   const len=[0];for(let k=1;k<=N;k++)len.push(len[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
   const L=len[N],at=d=>{let k=1;while(k<N&&len[k]<d)k++;const f=(d-len[k-1])/((len[k]-len[k-1])||1);return [pts[k-1][0]+(pts[k][0]-pts[k-1][0])*f,pts[k-1][1]+(pts[k][1]-pts[k-1][1])*f]};
@@ -1120,20 +1130,21 @@ function makeMeter(W){
     for(let j=1;j<=10;j++){const [x,y]=pos(s++);b.push({x,y,d,n:1+j})}}
   const mx=pts[0][0];b.cy=cy;b.push({x:mx+0.8,y:cy,medal:1,d:1,n:1});
   const it=(k,x,big)=>b.push({x,y:cy,big,it:k});
-  it("gb",mx+5.6,1);it("hm3",mx+9);it("hm2",mx+11.8);it("hm1",mx+14.6);it("of",mx+18.2,1);
-  b.push({x:mx+22,y:cy,cross:1,it:"ap"});
-  b.path="M"+pts.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join("L")+"Z";b.mx=mx;b.W=W;return b}
+  it("gb",mx+5.6*f,1);it("hm3",mx+9*f);it("hm2",mx+11.8*f);it("hm1",mx+14.6*f);it("of",mx+18.2*f,1);
+  b.push({x:mx+22*f,y:cy,cross:1,it:"ap"});b.pend=22*f;
+  b.path="M"+pts.map(p=>p[0].toFixed(2)+","+p[1].toFixed(2)).join("L")+"Z";b.mx=mx;b.W=W;b.k=k;return b}
 function drawMeter(){
   const m=$("rosaryMeter");if(!m)return;
   const r=m.getBoundingClientRect();if(r.width&&r.height){const W=Math.max(78,Math.round(r.width/r.height*40/2)*2);
-    if(W!==METER.W){METER=makeMeter(W);m.setAttribute("viewBox",`0 0 ${W} 40`);delete m.dataset.built}}
+    if(W!==METER.W||beadSize!==METER.k){METER=makeMeter(W,beadSize);m.setAttribute("viewBox",`0 0 ${W} 40`);delete m.dataset.built}}
   const c=hmCounts(),base=shownSet,seq=INTRO_SEQ,ic=c.intro||0;
   const introDone=k=>{if(k.startsWith("hm")){let n=0;for(let j=0;j<ic;j++)if(seq[j]==="hm")n++;return n>=+k.slice(2)}return seq.indexOf(k)>-1&&ic>seq.indexOf(k)};
   let lit=0,tot=0;
-  if(!m.dataset.built){const mx=METER.mx,y=METER.cy;let h=`<path d="${METER.path}" class="ch"/><line x1="${mx}" y1="${y}" x2="${mx+22}" y2="${y}" class="ch"/>`;
-    METER.forEach((p,i)=>{h+=p.cross?`<path data-i="${i}" class="bd" d="M${p.x},${y-1.2} h3 v-3.4 h2.4 v3.4 h8 v2.4 h-8 v3.4 h-2.4 v-3.4 h-3z"/>`
-      :p.medal?`<rect data-i="${i}" class="bd" x="${p.x-1.8}" y="${p.y-2.3}" width="3.6" height="4.6" rx="1.4"/>`
-      :`<circle data-i="${i}" class="bd" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${p.big?1.6:1.1}"/>`});
+  if(!m.dataset.built){const mx=METER.mx,y=METER.cy;let h=`<path d="${METER.path}" class="ch"/><line x1="${mx}" y1="${y}" x2="${mx+METER.pend}" y2="${y}" class="ch"/>`;
+    const k=beadSize;   // bead-size setting scales the beads, medal and crucifix
+    METER.forEach((p,i)=>{h+=p.cross?`<path data-i="${i}" class="bd" transform="translate(${p.x} ${y}) scale(${k}) translate(${-p.x} ${-y})" d="M${p.x},${y-1.2} h3 v-3.4 h2.4 v3.4 h8 v2.4 h-8 v3.4 h-2.4 v-3.4 h-3z"/>`
+      :p.medal?`<rect data-i="${i}" class="bd" x="${p.x-1.8*k}" y="${p.y-2.3*k}" width="${3.6*k}" height="${4.6*k}" rx="${1.4*k}"/>`
+      :`<circle data-i="${i}" class="bd" cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${((p.big?1.6:1.1)*k).toFixed(2)}"/>`});
     m.innerHTML=h;m.dataset.built=1}
   METER.forEach((p,i)=>{const on=p.it?introDone(p.it):(c[base+p.d]||0)>=p.n;tot++;if(on)lit++;m.querySelector(`[data-i="${i}"]`).classList.toggle("on",on)});
   m.classList.toggle("done",lit===tot&&isComplete(base)&&rowFull("intro"));
