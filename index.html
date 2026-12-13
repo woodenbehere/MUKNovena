@@ -347,7 +347,7 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
     <ul class="hist-list" id="hist"></ul>
   </section>
   <footer class="site-foot">
-    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v34</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
+    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v35</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
   </footer>
 </div>
 
@@ -810,7 +810,7 @@ function drawHistory(){
   h.innerHTML=list.map(n=>{
     const c=doneCount(n),complete=c===9,isCur=n.id===state.currentId;
     const dates=complete?`Began ${fmtShort(n.start)} · Finished ${fmtShort(n.completedAt||n.days[8])}`:`Began ${fmtShort(n.start)} · Day ${c} of 9`;
-    const chip=isCur?`<span class="chip">Current</span>`:complete?`<span class="chip done">Complete</span>`:`<span class="chip">In progress</span>`;
+    const chip=complete?`<span class="chip done">Complete</span>`:isCur?`<span class="chip">Current</span>`:`<span class="chip">In progress</span>`;   // a finished novena reads Complete even while it's the one shown
     const mini=n.days.map(d=>`<i class="${d?"on":""}"></i>`).join("");
     const btn=isCur?"":`<button class="link-btn" data-open="${n.id}">${complete?"View":"Resume"}</button>`;
     return `<li class="hist-item"><div class="mini" aria-hidden="true">${mini}</div><div class="hist-body">${chip}<p class="hist-intent">${n.intention?esc(n.intention):"<span style='opacity:.6'>No intention written</span>"}</p><div class="meta">${dates}</div></div>${btn}</li>`;
