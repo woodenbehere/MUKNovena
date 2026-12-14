@@ -290,6 +290,9 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
 /* next prayer under the decade you're on; swipe it to move a bead */
 #prayOverlay .sheet{height:92%}   /* steady height, so the page doesn't resize as sections open and close */
 .bead-slider{width:150px;max-width:45vw;height:32px;accent-color:var(--rose);cursor:pointer}
+.done-box{margin:8px 0 14px;background:color-mix(in srgb,var(--gold) 16%,var(--paper));border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.done-box p{margin:0;font-family:var(--f-display);font-weight:600;font-size:21px;color:var(--gold-text)}
+.done-box .btn{min-height:46px}
 .next-prayer{touch-action:pan-y;user-select:none;-webkit-user-select:none;background:var(--marian-soft);border-radius:12px;padding:10px 14px;margin:-2px 0 14px;max-width:none}
 .prayer ol > li > .next-slot{margin-left:-22px}   /* span the full width, centred, not just the list's indent */
 #prayBody .prayer .next-prayer.next-prayer .np-label{display:block;font-family:var(--f-ui);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--marian)!important;font-weight:600}
@@ -350,7 +353,7 @@ li.dec-done details.myst > summary strong,li.dec-done details.myst > summary em{
     <ul class="hist-list" id="hist"></ul>
   </section>
   <footer class="site-foot">
-    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v36</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
+    <span>Jacoby / Parden Web Apps 2026</span><span class="sep">-</span><span id="appVersion">v37</span><span class="sep">-</span><a href="https://venmo.com/James-Parden" target="_blank" rel="noopener">Donate</a><span class="sep">-</span><a href="mailto:jdparden@gmail.com?subject=Novena%20Tracker" class="mail-link" aria-label="Email jdparden@gmail.com" title="Email jdparden@gmail.com"><svg width="18" height="14" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="1.5" y="1.5" width="21" height="15" rx="2.5"/><path d="M2.5 3l9.5 7 9.5-7"/></svg></a>
   </footer>
 </div>
 
@@ -1041,14 +1044,41 @@ function drawPrayers(){
     sec(3,T(`Meditation for Day ${prayDay}`,`Meditatio pro die ${prayDay}`),`${hmRow("med")}<div class="next-slot" data-key="med"></div>`+srcLink(T(`Day ${prayDay} on Ascension Press`,`Dies ${prayDay} apud Ascension Press`)))+
     sec(4,T("Last two decades","Duae ultimae decades"),decades(4,5,ms))+
     sec(5,T("Closing Prayers","Orationes conclusivae"),`${hmRow("after")}<div class="next-slot" data-key="after"></div>`+srcLink(T("Closing prayer on Ascension Press","Oratio conclusiva apud Ascension Press")))+
-    `<div id="praySpacer" aria-hidden="true"></div>`;
+    `<div id="doneSlot" style="margin-top:14px">${doneBox()}</div><div id="praySpacer" aria-hidden="true"></div>`;
   applySecDone();updateNext();applyRole();
 }
 function redrawKeepingPlace(){
   const sh=$("prayOverlay").querySelector(".sheet"),y=sh.scrollTop,open=[...$("prayBody").querySelectorAll("details")].map(d=>d.open);
   drawPrayers();[...$("prayBody").querySelectorAll("details")].forEach((d,i)=>{if(i<open.length)d.open=open[i]});sh.scrollTop=y;
 }
-function openPrayers(day){const n=current();prayDay=day||prayedTodayDay(n)||nextDay(n)||9;drawPrayers();show("prayOverlay");$("prayOverlay").querySelector(".sheet").scrollTop=0;requestAnimationFrame(drawMeter)}
+/* Finish box at the end of the prayers: marks the day you're praying once every prayer is said */
+function allSaid(){return rowFull("intro")&&decadesFinished(1,3)&&rowFull("med")&&decadesFinished(4,5)&&rowFull("after")}
+function doneBox(){
+  const n=current();if(!n)return "";const d=prayDay;
+  if(n.days[d-1])return `<div class="done-box"><p>${T(`Day ${d} prayed`,`Dies ${d} dictus`)}</p><span class="meta">${T("Marked on your novena. God bless you.","In novena notatus. Deus te benedicat.")}</span></div>`;
+  const all=allSaid();
+  return `<div class="done-box"><p>${T(`Finish Day ${d}`,`Dies ${d} perfice`)}</p><span class="meta">${all?T("Every prayer is said. Tap below to mark the day.","Omnes orationes dictae sunt. Tange infra ut diem notes."):T("Pray every prayer above, then tap here to mark the day.","Omnes orationes supra ora, deinde hic tange ut diem notes.")}</span><button class="btn primary" id="finishBtn"${all?"":" disabled style=\"opacity:.45\""}>${T(`Mark Day ${d} prayed`,`Diem ${d} nota`)}</button></div>`;
+}
+function refreshDone(){const el=$("doneSlot");if(el)el.innerHTML=doneBox()}
+$("prayBody").addEventListener("click",e=>{if(!e.target.closest("#finishBtn"))return;const n=current();if(!n||n.days[prayDay-1]||!allSaid())return;onBead(prayDay);refreshDone()});
+/* Reopening the prayers partway through goes straight back to your place: that section opens and the prayer
+   you're on sits just under the header. Not started today: the top, all closed. Every prayer said: the Finish box.
+   Day already marked prayed: the top. Progress is saved on every tap and swipe and resets each new day. */
+function resumePlace(){
+  const n=current(),c=hmCounts();
+  if(n&&n.days[prayDay-1])return;
+  if(!["intro","med","after",...[1,2,3,4,5].map(k=>shownSet+k)].some(k=>(c[k]||0)>0))return;
+  const body=$("prayBody"),sh=$("prayOverlay").querySelector(".sheet"),slot=[...body.querySelectorAll(".next-slot")].find(sl=>sl.innerHTML);
+  let t;
+  if(slot){const sec=slot.closest("#prayBody > details");if(sec)sec.open=true;t=slot.closest("li")||sec}else t=$("doneSlot");
+  if(!t)return;
+  requestAnimationFrame(()=>{
+    const top=Math.max(0,sh.scrollTop+t.getBoundingClientRect().top-sh.getBoundingClientRect().top-sh.querySelector(".sheet-head").offsetHeight-4);
+    const sp=$("praySpacer");for(let k=0;k<3;k++){const room=sh.scrollHeight-sp.offsetHeight-sh.clientHeight;sp.style.height=Math.max(0,top-room)+"px"}
+    sh.scrollTop=top;
+  });
+}
+function openPrayers(day){const n=current();prayDay=day||prayedTodayDay(n)||nextDay(n)||9;drawPrayers();show("prayOverlay");$("prayOverlay").querySelector(".sheet").scrollTop=0;requestAnimationFrame(drawMeter);resumePlace()}
 $("prayBtn").onclick=()=>openPrayers();
 $("prayClose").onclick=()=>{setPop(false);hide("prayOverlay")};
 $("prayBody").addEventListener("click",e=>{
@@ -1064,7 +1094,7 @@ function setBeads(row,nc){
   if(nc===N){[...row.children].forEach((r,j)=>{r.classList.add("pop");r.querySelector("svg").style.animationDelay=(j*40)+"ms"});
     toast(intro?T("Introductory prayers complete. Continue with the first mystery.","Orationes introductoriae completae. Perge ad primum mysterium."):
       key==="med"?T("Meditation prayed. Continue with the fourth decade.","Meditatio dicta. Perge ad quartam decadem."):
-      key==="after"?T(`All the prayers for Day ${prayDay} are said. Tap the Day ${prayDay} bead to mark it prayed.`,`Omnes orationes diei ${prayDay} dictae sunt. Deo gratias.`):isComplete(shownSet)?T("All five decades prayed. Continue with the closing prayers.","Quinque decades dictae. Perge ad orationes conclusivas."):T("Decade complete","Decas completa"))}
+      key==="after"?T(`All the prayers for Day ${prayDay} are said. Tap Mark Day ${prayDay} prayed below.`,`Omnes orationes diei ${prayDay} dictae sunt. Deo gratias.`):isComplete(shownSet)?T("All five decades prayed. Continue with the closing prayers.","Quinque decades dictae. Perge ad orationes conclusivas."):T("Decade complete","Decas completa"))}
   else if(nc>c){row.children[nc-1].classList.add("pop")}
   alignNext(key,nc===N&&nc>c,wasSec);
 }
@@ -1087,7 +1117,7 @@ function alignNext(fromKey,finished,wasSec){
 }
 /* The next prayer to say, shown under the decade you're on (the first decade not yet finished, across both decade sections).
    It follows your taps and swipes: Our Father, Hail Mary 1–10, Glory Be, Fatima Prayer, Pardon Prayer. */
-function updateNext(){
+function updateNext(){refreshDone();
   const P=lang==="la"?PRAYERS_LA:PRAYERS,c=hmCounts(),slots=[...$("prayBody").querySelectorAll(".next-slot")];
   const cur=slots.find(sl=>(c[sl.dataset.key]||0)<seqFor(sl.dataset.key).length);
   slots.forEach(sl=>{
